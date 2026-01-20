@@ -1,0 +1,59 @@
+$transp: rgba(255, 255, 255, 0);
+
+$color: steelblue;
+
+$colors-warm: saturate(darken($color, 15%), 30%), $color, lighten($color, 20%),
+  lighten($color, 40%), white, lighten($color, 40%), lighten($color, 20%), $color,
+  saturate(darken($color, 15%), 30%), saturate(darken($color, 25%), 70%);
+
+$warm: (
+  colors: $colors-warm,
+  bg-color: white
+);
+
+@function gradient($colors, $direct: 75deg) {
+  $out: null;
+
+  @for $item from 1 through length($colors) {
+    $color: nth($colors, $item);
+    $pos: percentage($item/length($colors) / 2);
+
+    $out-string: $color #{$pos - 10}, $color #{$pos};
+    $out: append($out, $out-string, comma);
+  }
+
+  @for $item from 1 through length($colors) {
+    $color: nth($colors, $item);
+    $pos: percentage($item/length($colors) / 2) + 50;
+
+    $out-string: $color #{$pos - 10}, $color #{$pos};
+    $out: append($out, $out-string, comma);
+  }
+
+  @return linear-gradient($direct, $out);
+}
+
+@mixin gradient-set($colors-set: $cold) {
+  $grad-colors: map-get($colors-set, colors);
+  $bg-color: map-get($colors-set, bg-color);
+  $size: 3; //length($grad-colors);
+
+  background-image: gradient($grad-colors),
+    gradient($grad-colors, $direct: -75deg);
+  background-color: $bg-color;
+  background-size: #{$size}em #{$size * 3.7}em;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+$mode: multiply;
+
+body {
+  @include gradient-set($warm);
+  /*  normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity;  */
+  background-blend-mode: $mode, normal;
+}
